@@ -159,7 +159,7 @@ The agent assigns a confidence score to every generated fix:
 
 - ✅ **Agent writes ONLY to new branches** — never to `main` or protected branches
 - ✅ **Human review required** — all fixes go through Merge Request review
-- ✅ **Webhook signature verification** — optional HMAC-SHA256 secret validation
+- ✅ **Webhook token verification** — optional constant-time `X-Gitlab-Token` validation against `WEBHOOK_SECRET`
 - ✅ **Minimal GitLab token scope** — only developer-level access needed
 
 ---

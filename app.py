@@ -10,13 +10,11 @@ full self-healing flow:
   4. Action Layer   → commit fix to new branch + open Merge Request
 """
 
-import hashlib
 import hmac
 import logging
 import os
 
 import gitlab
-import requests
 from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, request
 
@@ -40,13 +38,16 @@ app = Flask(__name__)
 # Webhook signature verification (optional but recommended)
 # ---------------------------------------------------------------------------
 
-def _verify_webhook_signature(payload: bytes, signature: str) -> bool:
-    """Return True when the X-Gitlab-Token header matches WEBHOOK_SECRET."""
+def _verify_webhook_signature(signature: str) -> bool:
+    """Return True when the X-Gitlab-Token header matches WEBHOOK_SECRET.
+
+    GitLab sends the configured secret token directly in the
+    ``X-Gitlab-Token`` header (not as an HMAC digest of the body).
+    """
     secret = os.environ.get("WEBHOOK_SECRET", "")
     if not secret:
         return True  # Skip verification when no secret is configured
-    expected = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    return hmac.compare_digest(secret, signature)
 
 
 # ---------------------------------------------------------------------------
@@ -83,10 +84,9 @@ def _fetch_job_log(project_id: int | str, job_id: int | str) -> str:
 @app.route("/webhook", methods=["POST"])
 def webhook():
     """Main webhook handler — entry point for all GitLab CI events."""
-    payload = request.get_data()
     signature = request.headers.get("X-Gitlab-Token", "")
 
-    if not _verify_webhook_signature(payload, signature):
+    if not _verify_webhook_signature(signature):
         logger.warning("Webhook signature mismatch — request rejected.")
         abort(403)
 
