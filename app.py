@@ -10,13 +10,11 @@ full self-healing flow:
   4. Action Layer   → commit fix to new branch + open Merge Request
 """
 
-import hashlib
 import hmac
 import logging
 import os
 
 import gitlab
-import requests
 from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, request
 

@@ -14,7 +14,6 @@ The confidence score is simplified for practical use:
 """
 
 import os
-import json
 import logging
 import re
 from typing import Optional
